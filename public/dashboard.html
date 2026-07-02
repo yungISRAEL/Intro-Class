@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>Dashboard</h1>
+    <div id="show"></div>
+
+    <input type="text" placeholder="Enter your message" id="msg">
+    
+    <button onclick="send()">Send</button>
+</body>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+
+
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgxAAPayn2T2GUjbvmeCHPz4LgsEBN8DM",
+    authDomain: "intro-class-e274b.firebaseapp.com",
+    databaseURL: "https://intro-class-e274b-default-rtdb.firebaseio.com",
+    projectId: "intro-class-e274b",
+    storageBucket: "intro-class-e274b.firebasestorage.app",
+    messagingSenderId: "881106963554",
+    appId: "1:881106963554:web:13e4f9f4df0ad28d82553b"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth();
+  const db = getDatabase();
+
+  let userName;
+  let email;
+
+  onAuthStateChanged(auth, (user) => {
+  if (user) {
+    console.log(user);
+    userName = user.displayName
+    email = user.email
+    console.log(userName, email);
+    show.innerHTML =`
+    <h2>Welcome ${userName}</h2>
+    <h1>Your email is ${email}</h1>
+    `
+    
+    // User is signed in, see docs for a list of available properties
+    // https://firebase.google.com/docs/reference/js/auth.user
+    // const uid = user.uid;
+    // ...
+  } else {
+    // User is signed out
+    // ...
+    setTimeout(() => {
+        window.location.href = `index.html`
+    }, 100)
+  }
+});
+
+
+const send = () => {
+    // alert('send')
+    let message = document.getElementById('msg').value;
+    if(message.trim() == ''){
+        alert('empty input')
+    }else{
+      const msgref = ref(db, 'messages/1')
+      set(msgref, {
+        message,
+        time: new Date().toLocaleTimeString()
+      });
+
+      console.log(message);
+      
+    }
+}
+
+
+
+window.send = send
+
+const reference = ref(db, 'messages')
+onValue(reference, (snapshot) => {
+  const data = snapshot.val();
+  console.log(data);
+  
+});
+</script>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <h1>Intro Class</h1>
+  <input type="text" placeholder="first Name" id="firstName">
+  <input type="text" placeholder="last Name" id="lastName">
+  <input type="email" placeholder="Email" id="mail">
+  <input type="password" placeholder="Password" id="pass">
+  <button onclick="submitInfo()">Submit</button>
+  <button onclick="signIn()">Google Sign in</button>
+  <button onclick="signG()">Sign Up with GitHub</button>
+</body>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, GithubAuthProvider, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAgxAAPayn2T2GUjbvmeCHPz4LgsEBN8DM",
+    authDomain: "intro-class-e274b.firebaseapp.com",
+    projectId: "intro-class-e274b",
+    storageBucket: "intro-class-e274b.firebasestorage.app",
+    messagingSenderId: "881106963554",
+    appId: "1:881106963554:web:13e4f9f4df0ad28d82553b"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  const githubProvider = new GithubAuthProvider();
+
+
+  const signIn = () => {
+    // alert('yessssss')
+    // console.log(signIn)
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        const user = result.user;
+        console.log(user);
+
+        setTimeout(() => {
+          window.location.href = `dashboard.html`
+        }, 1500)
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorCode);
+        console.log(errorMessage);
+      })
+  }
+
+  const signG = () => {
+    // alert('hhhhhhhhhhhh')
+    // console.log(signG)
+    signInWithPopup(auth, githubProvider)
+      .then((result) => {
+        const user = result.user;
+        console.log(user);
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorCode);
+        console.log(errorMessage);
+      })
+  }
+
+  const submitInfo = () => {
+    const first_name = document.getElementById('firstName').value;
+    const last_name = document.getElementById('lastName').value;
+    const email = document.getElementById('mail').value;
+    const password = document.getElementById('pass').value;
+
+    const fullName = `${first_name} ${last_name}`
+
+      // alert('meeeeeeeee')
+      createUserWithEmailAndPassword(auth, email, password)
+      .then ((userCredential) => {
+        const user = userCredential.user;
+
+        return updateProfile (user, {
+          displayName: fullName
+        }).then(() => user)
+      })
+        .then((user) => {
+          console.log('Updated User details:', auth.currentUser);
+          console.log("Successfully Registered:", user);
+          alert("Acount created successfully!");
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          const errorMessage = error.message;
+          console.error("Error creating user:", errorCode, errorMessage);
+          alert("Error:" + errorMessage);
+        })
+  }
+
+  window.signIn = signIn
+  window.signG = signG
+  window.submitInfo = submitInfo
+</script>
+
+</html>
